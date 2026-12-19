@@ -33,6 +33,7 @@ export class SongFormComponent implements OnInit {
   keyTypes: string[] = ['Major', 'Minor'];
   timeSignatures: string[] = ['4/4', '3/4', '6/8', '2/4', '5/4', '7/8'];
   genres: string[] = ['Bollywood', 'Pop', 'Rock', 'Acoustic', 'Jazz', 'Classical', 'Worship', 'Other'];
+  tones: string[] = ['Grand Piano', 'Warm Pad', 'Rhodes EP', 'Strings', 'Organ', 'Synth Lead'];
 
   constructor(
     private songService: SongService,
@@ -105,6 +106,94 @@ export class SongFormComponent implements OnInit {
     }
   }
 
+  insertSnippet(snippet: string, textarea?: HTMLTextAreaElement): void {
+    const text = this.song.lyricsAndChords || '';
+    if (!textarea) {
+      const prefix = text.length > 0 && !text.endsWith('\n') ? '\n' : '';
+      this.song.lyricsAndChords = `${text}${prefix}${snippet}\n`;
+      return;
+    }
+
+    const pos = textarea.selectionStart ?? text.length;
+    const before = text.substring(0, pos);
+    const after = text.substring(pos);
+    const leadingNewline = before.length > 0 && !before.endsWith('\n') ? '\n' : '';
+    const trailingNewline = after.length > 0 && !after.startsWith('\n') ? '\n' : (after.length === 0 ? '\n' : '');
+    const inserted = `${leadingNewline}${snippet}${trailingNewline}`;
+
+    this.song.lyricsAndChords = before + inserted + after;
+    const newPos = pos + inserted.length;
+    setTimeout(() => {
+      this.scrollTextareaToCursor(textarea, newPos);
+    });
+  }
+
+  private scrollTextareaToCursor(textarea: HTMLTextAreaElement, pos: number): void {
+    textarea.setSelectionRange(pos, pos);
+    // Re-focusing forces the browser to scroll the caret into the visible textarea viewport
+    textarea.blur();
+    textarea.focus();
+    if (pos >= textarea.value.length - 1) {
+      textarea.scrollTop = textarea.scrollHeight;
+    }
+  }
+
+  onEditorKeydown(event: KeyboardEvent, textarea: HTMLTextAreaElement): void {
+    if (!event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const key = event.key.toLowerCase();
+    const shortcuts: Record<string, () => void> = {
+      'c': () => this.wrapChord(textarea),
+      'i': () => this.insertSnippet('# Intro', textarea),
+      'v': () => this.insertSnippet('# Verse', textarea),
+      'p': () => this.insertSnippet('# Pre-Chorus', textarea),
+      'h': () => this.insertSnippet('# Chorus', textarea),
+      'b': () => this.insertSnippet('# Bridge', textarea),
+    };
+
+    if (shortcuts[key]) {
+      event.preventDefault();
+      shortcuts[key]();
+    }
+  }
+
+  insertTone(tone: string, textarea: HTMLTextAreaElement): void {
+    const text = this.song.lyricsAndChords || '';
+    const pos = textarea.selectionStart ?? text.length;
+    const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
+    const lineEndIdx = text.indexOf('\n', pos);
+    const lineEnd = lineEndIdx === -1 ? text.length : lineEndIdx;
+    const currentLine = text.substring(lineStart, lineEnd);
+
+    if (currentLine.trim().startsWith('#')) {
+      const pipeIdx = currentLine.indexOf('|');
+      const baseLine = pipeIdx >= 0 ? currentLine.substring(0, pipeIdx).trimEnd() : currentLine.trimEnd();
+      const updatedLine = `${baseLine} | ${tone}`;
+      this.song.lyricsAndChords = text.substring(0, lineStart) + updatedLine + text.substring(lineEnd);
+    } else {
+      const insert = ` | ${tone}`;
+      this.song.lyricsAndChords = text.substring(0, pos) + insert + text.substring(pos);
+    }
+    textarea.focus();
+  }
+
+  wrapChord(textarea: HTMLTextAreaElement): void {
+    const text = this.song.lyricsAndChords || '';
+    const start = textarea.selectionStart ?? text.length;
+    const end = textarea.selectionEnd ?? start;
+    const selected = text.substring(start, end);
+    const replacement = selected ? `[${selected}]` : '[C]';
+
+    this.song.lyricsAndChords = text.substring(0, start) + replacement + text.substring(end);
+    setTimeout(() => {
+      const selStart = !selected ? start + 1 : start + replacement.length;
+      const selEnd = !selected ? start + 2 : start + replacement.length;
+      textarea.setSelectionRange(selStart, selEnd);
+      textarea.blur();
+      textarea.focus();
+    });
+  }
+
   private sectionColors: Record<string, string> = {
     'intro':      'bg-violet-950 text-violet-300 border-violet-700/60',
     'verse':      'bg-sky-950 text-sky-300 border-sky-700/60',
@@ -141,7 +230,7 @@ export class SongFormComponent implements OnInit {
         const key = label.toLowerCase().replace(/\s+\d+$/, '').replace(/[\s-]/g, '');
         const colorClass = this.sectionColors[key] || 'bg-slate-800 text-slate-300 border-slate-600/60';
         const toneHtml = tone
-          ? `<span class="ml-2 text-xs font-medium text-amber-400/80 italic">🎹 ${tone}</span>`
+          ? `<span class="ml-2 text-xs font-medium text-emerald-400/90 font-sans">· ${tone}</span>`
           : '';
 
         // Remove any blank gap spacer directly preceding this section header
@@ -171,7 +260,7 @@ export class SongFormComponent implements OnInit {
       // Normal line with chords
       const formattedLine = line.replace(
         /\[([^\]]+)\]/g,
-        '<span class="inline-block font-bold text-sky-400 bg-sky-950/80 border border-sky-800/40 rounded px-1.5 py-0.5 text-xs mx-0.5 transform -translate-y-1">$1</span>'
+        '<span class="inline-block font-bold text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded px-1.5 py-0.5 text-xs mx-0.5 transform -translate-y-0.5">$1</span>'
       );
       result.push(`<div class="leading-relaxed whitespace-pre-wrap">${formattedLine}</div>`);
     }

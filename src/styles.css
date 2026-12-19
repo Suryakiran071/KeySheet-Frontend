@@ -4,6 +4,25 @@
 
 @layer base {
   body {
-    @apply bg-slate-950 text-slate-100 min-h-screen font-sans antialiased;
+    @apply bg-[#090B0E] text-zinc-100 min-h-screen font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200;
   }
+}
+
+/* Subtle studio scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090B0E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222735;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333A4D;
 }

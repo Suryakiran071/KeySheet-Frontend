@@ -1,33 +1,40 @@
 <!-- Fullscreen High-Contrast Stage Screen -->
-<div class="min-h-screen bg-black text-white px-4 sm:px-8 py-6 flex flex-col justify-between select-none">
+<div class="min-h-screen bg-[#050608] text-zinc-100 px-4 sm:px-8 py-4 flex flex-col justify-between select-none">
 
   <!-- Top Sticky Stage Bar -->
-  <header class="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-slate-800 pb-4 mb-6">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
-      
-      <!-- Setlist Name & Song Counter -->
-      <div class="flex items-center space-x-3">
-        <a 
-          [routerLink]="['/setlists', setlist?.id]" 
-          class="text-slate-400 hover:text-white text-xs uppercase tracking-widest font-bold px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 transition"
+  <header class="sticky top-0 z-40 bg-[#050608]/95 backdrop-blur-md border-b border-zinc-800/80 pb-3 mb-5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+
+      <div class="flex items-center gap-3">
+        <a
+          [routerLink]="['/setlists', setlist?.id]"
+          class="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white text-xs uppercase tracking-wider font-semibold px-3 py-1.5 rounded-lg bg-[#11141B] border border-zinc-800 transition"
         >
-          ✕ Exit Stage Mode
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span>Exit Stage</span>
         </a>
-        <span class="text-slate-400 text-sm font-semibold hidden sm:inline-block">
+        <span class="text-zinc-400 text-sm font-medium hidden sm:inline-block truncate max-w-[200px]">
           {{ setlist?.name }}
         </span>
       </div>
 
-      <!-- Song Jump Selector -->
-      <div class="flex items-center space-x-2">
-        <span class="text-sky-400 font-mono font-bold text-sm">
-          Song {{ (currentIndex + 1) }} of {{ setlist?.songs?.length || 0 }}
+      <div class="flex items-center gap-2.5">
+        <span class="text-amber-400 font-mono font-bold text-xs sm:text-sm">
+          {{ (currentIndex + 1) }} / {{ setlist?.songs?.length || 0 }}
         </span>
         <button
           (click)="showSongDrawer = !showSongDrawer"
-          class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3 py-1 rounded-lg text-xs font-bold transition"
+          class="bg-[#11141B] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"
         >
-          ☰ Setlist
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <span>Setlist</span>
         </button>
       </div>
 
@@ -35,57 +42,52 @@
   </header>
 
   <!-- Main Stage Content Area -->
-  <main class="max-w-5xl mx-auto w-full flex-grow pb-24" *ngIf="currentSong">
+  <main class="max-w-5xl mx-auto w-full flex-grow pb-36" *ngIf="currentSong">
 
-    <!-- Current Song Header Banner -->
-    <div class="bg-slate-950 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 mb-8 shadow-2xl">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-        <div>
-          <span class="text-xs uppercase tracking-widest text-slate-500 font-bold">NOW PLAYING</span>
-          <h1 class="text-4xl sm:text-5xl font-black text-white tracking-tight mt-1">{{ currentSong.songTitle }}</h1>
-          <p class="text-xl text-slate-400 font-semibold mt-1">{{ currentSong.songArtist }}</p>
-          
-          <!-- Sound / Gear Instructions -->
-          <div *ngIf="currentSong.notes" class="mt-4 p-3.5 bg-sky-950/40 border border-sky-500/30 rounded-xl text-sm font-mono text-sky-300">
-            🎹 <strong>SOUND SETUP:</strong> {{ currentSong.notes }}
+    <!-- Compact Stage Song Header -->
+    <div class="bg-[#0D1016] border border-zinc-800 rounded-2xl p-5 sm:p-6 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="min-w-0">
+          <span class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">Now Playing</span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-0.5 truncate">{{ currentSong.songTitle }}</h1>
+          <p class="text-base text-zinc-400 font-medium mt-0.5">{{ currentSong.songArtist }}</p>
+
+          <div *ngIf="currentSong.notes" class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/25 rounded-lg text-xs font-mono text-emerald-300">
+            <span>SOUND: {{ currentSong.notes }}</span>
           </div>
         </div>
 
-        <!-- Big Key & BPM HUD Display -->
-        <div class="flex sm:flex-col items-center sm:items-end gap-3 shrink-0">
-          <div class="bg-black border-2 border-sky-400 rounded-2xl px-6 py-3 text-center shadow-lg shadow-sky-500/20">
-            <span class="text-[10px] uppercase tracking-widest text-slate-400 block font-bold">KEY</span>
-            <span class="text-4xl font-black text-sky-400 font-mono">{{ currentSong.performanceKey || currentSong.originalKey }}</span>
+        <!-- Big Key & BPM + Quick Transpose -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="bg-[#050608] border border-amber-500/40 rounded-xl px-5 py-2.5 text-center">
+            <span class="text-[10px] uppercase tracking-widest text-zinc-500 block font-bold">KEY</span>
+            <span class="text-3xl font-extrabold text-amber-400 font-mono">{{ currentSong.performanceKey || currentSong.originalKey }}</span>
           </div>
 
-          <div *ngIf="currentSong.performanceBpm" class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-center">
-            <span class="text-xs text-slate-400 font-mono font-bold">⏱️ {{ currentSong.performanceBpm }} BPM</span>
+          <div class="flex flex-col gap-1.5">
+            <div *ngIf="currentSong.performanceBpm" class="bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1 text-center">
+              <span class="text-xs text-zinc-300 font-mono font-semibold">{{ currentSong.performanceBpm }} BPM</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                (click)="shiftStageSemitones(-1)"
+                class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-amber-400 font-mono font-bold px-2.5 py-1 rounded-md text-xs border border-zinc-800 transition"
+              >−1</button>
+              <button
+                (click)="shiftStageSemitones(1)"
+                class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-amber-400 font-mono font-bold px-2.5 py-1 rounded-md text-xs border border-zinc-800 transition"
+              >+1</button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <!-- Emergency Key Adjusters -->
-      <div class="flex items-center justify-end space-x-2 mt-4 pt-4 border-t border-slate-900">
-        <span class="text-xs text-slate-500 mr-2">Quick Key Shift:</span>
-        <button
-          (click)="shiftStageSemitones(-1)"
-          class="bg-slate-900 hover:bg-slate-800 text-sky-400 font-bold px-3 py-1 rounded-lg text-xs border border-slate-800 transition"
-        >
-          -1
-        </button>
-        <button
-          (click)="shiftStageSemitones(1)"
-          class="bg-slate-900 hover:bg-slate-800 text-sky-400 font-bold px-3 py-1 rounded-lg text-xs border border-slate-800 transition"
-        >
-          +1
-        </button>
       </div>
     </div>
 
     <!-- Live Lyrics & Chords Stage Sheet -->
-    <div class="bg-slate-950 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl">
+    <div class="px-1 sm:px-2">
       <div
-        class="font-mono leading-[2.6] sm:leading-[2.8] whitespace-pre-wrap text-slate-100 font-medium"
+        class="font-mono leading-[2.4] sm:leading-[2.6] whitespace-pre-wrap text-zinc-100 font-medium"
+        [ngClass]="isTwoColumn ? 'md:columns-2 md:gap-12 [column-rule:1px_solid_#27272a]' : ''"
         [style.fontSize.px]="fontSize"
         [innerHTML]="formatStageChords(currentSong.lyricsAndChords)"
       ></div>
@@ -95,112 +97,112 @@
 
   <!-- Empty Song State -->
   <div *ngIf="!currentSong && !isLoading" class="text-center py-32">
-    <p class="text-slate-500 text-lg">No songs in this setlist to perform.</p>
-    <a [routerLink]="['/setlists', setlist?.id]" class="mt-4 inline-block text-sky-400 font-bold underline">
+    <p class="text-zinc-500 text-base">No songs in this setlist to perform.</p>
+    <a [routerLink]="['/setlists', setlist?.id]" class="mt-4 inline-block text-amber-400 font-semibold hover:underline text-sm">
       ← Go Back & Add Songs
     </a>
   </div>
 
-  <!-- Bottom Navigation HUD (Fixed on Stage) -->
-  <footer class="fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur-md border-t border-slate-800 z-40">
-    
-    <!-- Floating Stage Toolbar -->
-    <div class="max-w-4xl mx-auto px-4 pt-3 pb-1 flex items-center justify-center gap-3 flex-wrap">
+  <!-- Slim Bottom Stage HUD -->
+  <footer class="fixed bottom-0 inset-x-0 bg-[#08090D]/95 backdrop-blur-md border-t border-zinc-800/80 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
 
-      <!-- Auto-Scroll Play/Pause -->
-      <button
-        (click)="toggleAutoScroll()"
-        [ngClass]="isScrolling ? 'bg-amber-500 text-black' : 'bg-slate-900 text-slate-300'"
-        class="font-bold px-4 py-1.5 rounded-xl text-sm border border-slate-700 transition flex items-center gap-1.5"
-      >
-        <span>{{ isScrolling ? '⏸' : '▶' }}</span>
-        <span>{{ isScrolling ? 'Pause' : 'Scroll' }}</span>
-      </button>
+      <!-- Left: Auto-scroll + Speed + Font + Fullscreen -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button
+          (click)="toggleAutoScroll()"
+          [ngClass]="isScrolling ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-[#11141B] text-zinc-300 border-zinc-800'"
+          class="font-semibold px-3 py-1.5 rounded-lg text-xs border transition flex items-center gap-1.5"
+        >
+          <span>{{ isScrolling ? 'Pause' : 'Auto-Scroll' }}</span>
+        </button>
 
-      <!-- Scroll Speed Slider -->
-      <div class="flex items-center gap-2">
-        <span class="text-[10px] text-slate-500 uppercase font-bold">Slow</span>
         <input
           type="range"
           [(ngModel)]="scrollSpeed"
           (input)="onScrollSpeedChange()"
           min="1"
           max="100"
-          class="w-20 sm:w-28 accent-sky-400 h-1.5 cursor-pointer"
+          aria-label="Auto-scroll speed"
+          class="w-20 sm:w-24 accent-amber-400 h-1.5 cursor-pointer"
         />
-        <span class="text-[10px] text-slate-500 uppercase font-bold">Fast</span>
+
+        <div class="flex items-center gap-1 bg-[#11141B] border border-zinc-800 rounded-lg p-0.5">
+          <button (click)="decreaseFontSize()" class="text-xs font-bold text-zinc-400 hover:text-white px-2 py-1 rounded transition">A−</button>
+          <span class="text-[11px] text-zinc-500 font-mono w-5 text-center">{{ fontSize }}</span>
+          <button (click)="increaseFontSize()" class="text-xs font-bold text-zinc-400 hover:text-white px-2 py-1 rounded transition">A+</button>
+        </div>
+
+        <button
+          (click)="toggleTwoColumn()"
+          [ngClass]="isTwoColumn ? 'bg-amber-500/15 text-amber-400 border-amber-500/40' : 'bg-[#11141B] text-zinc-400 border-zinc-800 hover:text-white'"
+          class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition hidden md:inline-flex items-center gap-1"
+          title="2-Column Fit-on-Screen (C)"
+        >
+          <span>2-Col</span>
+        </button>
+
+        <button
+          (click)="toggleFullscreen()"
+          class="text-xs font-semibold text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-[#11141B] border border-zinc-800 transition hidden sm:inline-flex"
+          title="Fullscreen (F)"
+        >
+          {{ isFullscreen ? 'Exit Full' : 'Fullscreen' }}
+        </button>
+
+        <span class="hidden lg:inline-block text-[10px] text-zinc-600 font-mono pl-1">
+          ←/→ Song · Space Scroll · C 2-Col · F Full
+        </span>
       </div>
 
-      <!-- Divider -->
-      <div class="w-px h-6 bg-slate-800 hidden sm:block"></div>
+      <!-- Right: Prev / Next Song -->
+      <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+        <button
+          (click)="previousSong()"
+          [disabled]="currentIndex === 0"
+          class="flex-1 sm:flex-initial bg-[#11141B] hover:bg-zinc-800 disabled:opacity-30 text-zinc-100 font-bold py-2.5 px-5 rounded-xl border border-zinc-700 text-sm transition active:scale-95"
+        >
+          ◀ Prev
+        </button>
 
-      <!-- Font Size -->
-      <div class="flex items-center gap-1">
         <button
-          (click)="decreaseFontSize()"
-          class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 transition"
-        >A−</button>
-        <span class="text-[10px] text-slate-500 font-mono w-5 text-center">{{ fontSize }}</span>
-        <button
-          (click)="increaseFontSize()"
-          class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 transition"
-        >A+</button>
+          (click)="nextSong()"
+          [disabled]="!setlist?.songs || currentIndex >= (setlist?.songs?.length || 1) - 1"
+          class="flex-1 sm:flex-initial bg-amber-500 hover:bg-amber-400 disabled:opacity-30 text-zinc-950 font-bold py-2.5 px-6 rounded-xl text-sm transition active:scale-95"
+        >
+          Next ▶
+        </button>
       </div>
-
-      <!-- Fullscreen -->
-      <button
-        (click)="toggleFullscreen()"
-        class="text-xs font-bold text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 transition"
-      >
-        {{ isFullscreen ? '⛶ Exit' : '⛶ Full' }}
-      </button>
-    </div>
-
-    <!-- Song Nav Buttons -->
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-4 p-4 pt-2">
-      
-      <!-- Previous Song Button -->
-      <button
-        (click)="previousSong()"
-        [disabled]="currentIndex === 0"
-        class="flex-1 bg-slate-900 hover:bg-slate-800 disabled:opacity-30 text-white font-black py-4 px-6 rounded-2xl border border-slate-700 text-lg sm:text-xl transition active:scale-95 flex items-center justify-center space-x-2"
-      >
-        <span>◀ PREV</span>
-      </button>
-
-      <!-- Next Song Button -->
-      <button
-        (click)="nextSong()"
-        [disabled]="!setlist?.songs || currentIndex >= (setlist?.songs?.length || 1) - 1"
-        class="flex-1 bg-sky-500 hover:bg-sky-400 disabled:opacity-30 text-black font-black py-4 px-6 rounded-2xl shadow-xl shadow-sky-500/25 text-lg sm:text-xl transition active:scale-95 flex items-center justify-center space-x-2"
-      >
-        <span>NEXT ▶</span>
-      </button>
 
     </div>
   </footer>
 
   <!-- Setlist Quick-Jump Drawer Modal -->
   <div *ngIf="showSongDrawer" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex justify-end">
-    <div class="bg-slate-950 border-l border-slate-800 w-full max-w-sm h-full p-6 flex flex-col justify-between shadow-2xl">
+    <div class="bg-[#0D1016] border-l border-zinc-800 w-full max-w-sm h-full p-6 flex flex-col justify-between shadow-2xl">
       <div>
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
-          <h3 class="text-xl font-bold text-white">Setlist Songs</h3>
-          <button (click)="showSongDrawer = false" class="text-slate-400 text-xl font-bold">✕</button>
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-4">
+          <h3 class="text-base font-bold text-zinc-100">Setlist Order</h3>
+          <button (click)="showSongDrawer = false" class="text-zinc-400 hover:text-white p-1">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
         </div>
 
-        <div class="space-y-2 overflow-y-auto max-h-[70vh]">
+        <div class="space-y-2 overflow-y-auto max-h-[75vh]">
           <div
             *ngFor="let s of setlist?.songs; let idx = index"
             (click)="jumpToSong(idx)"
-            [ngClass]="idx === currentIndex ? 'bg-sky-950 border-sky-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-300'"
-            class="p-3 rounded-xl border cursor-pointer hover:border-sky-500 transition flex items-center justify-between"
+            [ngClass]="idx === currentIndex ? 'bg-amber-500/10 border-amber-500/50 text-white' : 'bg-[#11141B] border-zinc-800 text-zinc-300'"
+            class="p-3 rounded-lg border cursor-pointer hover:border-amber-500/50 transition flex items-center justify-between gap-2"
           >
-            <div class="truncate">
-              <span class="font-bold mr-2 text-sky-400 font-mono">{{ idx + 1 }}.</span>
-              <span class="font-bold">{{ s.songTitle }}</span>
+            <div class="truncate text-sm">
+              <span class="font-bold mr-2 text-amber-400 font-mono">{{ idx + 1 }}.</span>
+              <span class="font-semibold">{{ s.songTitle }}</span>
             </div>
-            <span class="text-xs font-mono font-bold text-sky-400 bg-black px-2 py-0.5 rounded border border-slate-800">
+            <span class="text-xs font-mono font-bold text-amber-400 bg-[#050608] px-2 py-0.5 rounded border border-zinc-800 shrink-0">
               {{ s.performanceKey || s.originalKey }}
             </span>
           </div>
@@ -209,7 +211,7 @@
 
       <button
         (click)="showSongDrawer = false"
-        class="w-full bg-slate-900 text-slate-300 py-3 rounded-xl font-bold text-sm mt-4 border border-slate-800"
+        class="w-full bg-[#11141B] hover:bg-zinc-800 text-zinc-300 py-2.5 rounded-lg font-semibold text-xs mt-4 border border-zinc-800 transition"
       >
         Close
       </button>

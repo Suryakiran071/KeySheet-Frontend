@@ -1,25 +1,46 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-  <!-- Header + Search/Filter Bar (all inline) -->
-  <div class="flex flex-wrap items-center gap-3 mb-8">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Songbook</h1>
+        <span *ngIf="!isLoading" class="text-xs font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded-md">
+          {{ songs.length }}{{ hasActiveFilters() ? ' / ' + allSongs.length : '' }}
+        </span>
+        <span *ngIf="isSyncing && !isLoading" class="inline-flex items-center gap-1.5 text-xs text-zinc-500">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          Syncing
+        </span>
+      </div>
+      <p class="text-sm text-zinc-500 mt-1">Your personal chord charts, transpositions, and stage notes.</p>
+    </div>
+  </div>
 
-    <!-- Title -->
-    <h1 class="text-2xl font-extrabold text-white tracking-tight mr-2">🎵 Song Library</h1>
+  <!-- Search & Filter Bar -->
+  <div class="bg-[#11141B] border border-zinc-800/80 rounded-xl p-2.5 mb-6 flex flex-wrap items-center gap-2">
 
     <!-- Search input -->
-    <input
-      type="text"
-      [(ngModel)]="searchQuery"
-      (keyup.enter)="onSearch()"
-      placeholder="Search title or artist..."
-      class="flex-1 min-w-[180px] bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
-    />
+    <div class="relative flex-1 min-w-[200px]">
+      <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="applyFilters()"
+        placeholder="Search title or artist..."
+        class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
+      />
+    </div>
 
     <!-- Key filter -->
     <select
       [(ngModel)]="selectedKey"
-      (change)="onSearch()"
-      class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500"
+      (ngModelChange)="applyFilters()"
+      aria-label="Filter by key"
+      class="bg-[#090B0E] border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:border-amber-500/70 transition"
     >
       <option value="">All Keys</option>
       <option *ngFor="let k of keys" [value]="k">{{ k }}</option>
@@ -28,86 +49,142 @@
     <!-- Genre filter -->
     <select
       [(ngModel)]="selectedGenre"
-      (change)="onSearch()"
-      class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500"
+      (ngModelChange)="applyFilters()"
+      aria-label="Filter by genre"
+      class="bg-[#090B0E] border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:border-amber-500/70 transition"
     >
       <option value="">All Genres</option>
       <option *ngFor="let g of genres" [value]="g">{{ g }}</option>
     </select>
 
-    <!-- Reset button -->
+    <!-- Reset button (shown when filters active) -->
     <button
+      *ngIf="hasActiveFilters()"
       (click)="resetFilters()"
-      title="Reset Filters"
-      class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl border border-slate-800 text-sm transition"
+      title="Clear filters"
+      class="px-3 py-2 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5"
     >
-      ↺
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+      <span>Clear</span>
     </button>
-
-    <!-- New Song: small plus icon button -->
-    <a
-      routerLink="/songs/new"
-      title="Add New Song"
-      class="w-9 h-9 flex items-center justify-center bg-sky-500 hover:bg-sky-400 text-slate-950 font-black rounded-xl shadow-md shadow-sky-500/20 transition text-lg leading-none"
-    >
-      +
-    </a>
 
   </div>
 
-  <!-- Loading State -->
-  <div *ngIf="isLoading" class="text-center py-16">
-    <div class="inline-block animate-spin text-4xl mb-3">🔄</div>
-    <p class="text-slate-400">Loading your songbook...</p>
+  <!-- Cold Start Notice -->
+  <div *ngIf="isSlowLoad" class="mb-6 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-center gap-2.5">
+    <svg class="w-4 h-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+    </svg>
+    <span>Waking up the backend server on Render — first load can take ~30 seconds.</span>
+  </div>
+
+  <!-- Skeleton Loading State -->
+  <div *ngIf="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div *ngFor="let item of [1,2,3,4,5,6]" class="bg-[#11141B] border border-zinc-800/60 rounded-xl p-5 animate-pulse">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-2 flex-1">
+          <div class="h-5 bg-zinc-800 rounded w-3/4"></div>
+          <div class="h-3.5 bg-zinc-800/70 rounded w-1/2"></div>
+        </div>
+        <div class="h-7 w-16 bg-zinc-800 rounded-md"></div>
+      </div>
+      <div class="flex gap-2 mt-5">
+        <div class="h-5 w-16 bg-zinc-800/70 rounded"></div>
+        <div class="h-5 w-16 bg-zinc-800/70 rounded"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Empty State -->
-  <div *ngIf="!isLoading && songs.length === 0" class="text-center py-16 bg-slate-900/50 rounded-2xl border border-slate-800/80">
-    <span class="text-5xl block mb-3">🎹</span>
-    <h3 class="text-lg font-semibold text-slate-200">No songs found</h3>
-    <p class="text-slate-500 mt-1 mb-4">Add your first chord sheet or clear search filters.</p>
-    <a routerLink="/songs/new" class="inline-flex items-center font-semibold text-sky-400 hover:underline">
-      + Add Song Now
+  <div *ngIf="!isLoading && songs.length === 0" class="text-center py-16 bg-[#11141B] rounded-xl border border-zinc-800/80">
+    <div class="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto mb-4 text-zinc-400">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
+      </svg>
+    </div>
+    <h3 class="text-base font-semibold text-zinc-200">
+      {{ hasActiveFilters() ? 'No matching songs' : 'Your songbook is empty' }}
+    </h3>
+    <p class="text-sm text-zinc-500 mt-1 mb-5">
+      {{ hasActiveFilters() ? 'Try clearing your search or changing filters.' : 'Add your first chord sheet to get started.' }}
+    </p>
+    <button
+      *ngIf="hasActiveFilters()"
+      (click)="resetFilters()"
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-amber-400 hover:text-amber-300 transition"
+    >
+      Clear all filters
+    </button>
+    <a
+      *ngIf="!hasActiveFilters()"
+      routerLink="/songs/new"
+      class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold px-4 py-2 rounded-lg text-sm transition"
+    >
+      Add your first song
     </a>
   </div>
 
   <!-- Song Cards Grid -->
-  <div *ngIf="!isLoading && songs.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div *ngIf="!isLoading && songs.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     <div
       *ngFor="let song of songs"
       [routerLink]="['/songs', song.id]"
-      class="group relative bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-sky-500/10 cursor-pointer flex flex-col justify-between"
+      class="group relative bg-[#11141B] hover:bg-[#161A23] border border-zinc-800/80 hover:border-amber-500/40 rounded-xl p-5 transition-all duration-150 cursor-pointer flex flex-col justify-between"
     >
       <div>
-        <div class="flex items-start justify-between">
-          <div>
-            <h2 class="text-xl font-bold text-white group-hover:text-sky-400 transition">{{ song.title }}</h2>
-            <p class="text-slate-400 text-sm mt-0.5">{{ song.artist }}</p>
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base font-bold text-zinc-100 group-hover:text-amber-400 transition truncate">
+              {{ song.title }}
+            </h2>
+            <p class="text-zinc-400 text-sm mt-0.5 truncate">{{ song.artist }}</p>
           </div>
+
           <!-- Key Badge -->
-          <span class="bg-sky-950 text-sky-400 border border-sky-800/50 font-bold px-2.5 py-1 rounded-lg text-sm">
-            {{ song.originalKey ? (song.originalKey + ' ' + (song.keyType || 'Major')) : 'Key: N/A' }}
+          <span class="shrink-0 bg-amber-500/10 text-amber-400 border border-amber-500/25 font-mono font-bold px-2.5 py-1 rounded-md text-xs">
+            {{ song.originalKey ? (song.originalKey + (song.keyType === 'Minor' ? 'm' : '')) : '—' }}
           </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 mt-4">
-          <span *ngIf="song.genre" class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-md">
+        <!-- Metadata Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 mt-4 text-xs text-zinc-400">
+          <span *ngIf="song.genre" class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded text-zinc-300">
             {{ song.genre }}
           </span>
-          <span *ngIf="song.bpm" class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-md flex items-center gap-1">
-            ⏱️ {{ song.bpm }} BPM
+          <span *ngIf="song.bpm" class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded font-mono">
+            {{ song.bpm }} BPM
           </span>
-          <span *ngIf="song.duration" class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-md">
-            ⏳ {{ song.duration }}
+          <span *ngIf="song.timeSignature" class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded font-mono">
+            {{ song.timeSignature }}
+          </span>
+          <span *ngIf="song.duration" class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded font-mono">
+            {{ song.duration }}
           </span>
         </div>
+      </div>
 
+      <!-- Subtle Delete Button -->
+      <div class="flex items-center justify-between mt-4 pt-3 border-t border-zinc-800/50">
+        <span class="text-[11px] text-zinc-500 group-hover:text-zinc-400 transition">
+          {{ song.originalKey ? (song.originalKey + ' ' + (song.keyType || 'Major')) : 'Open sheet' }}
+        </span>
         <button
           (click)="deleteSong(song.id, $event)"
           title="Delete Song"
-          class="absolute bottom-5 right-5 text-slate-500 hover:text-rose-400 p-1 rounded transition"
+          class="text-zinc-600 hover:text-rose-400 p-1 -mr-1 rounded-md hover:bg-rose-500/10 transition opacity-70 group-hover:opacity-100"
         >
-          🗑️
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
         </button>
       </div>
 

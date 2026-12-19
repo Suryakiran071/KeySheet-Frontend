@@ -26,8 +26,9 @@ export class PerformanceModeComponent implements OnInit, OnDestroy {
   // Font size state
   fontSize: number = 20;
 
-  // Fullscreen state
+  // Fullscreen & 2-Column layout state
   isFullscreen: boolean = false;
+  isTwoColumn: boolean = false;
 
   constructor(
     private setlistService: SetlistService,
@@ -47,12 +48,30 @@ export class PerformanceModeComponent implements OnInit, OnDestroy {
   }
 
   loadSetlist(id: number): void {
-    this.isLoading = true;
+    const cacheKey = `keysheet_setlist_${id}`;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        this.setlist = JSON.parse(cached);
+        this.currentIndex = 0;
+        this.isLoading = false;
+      } else {
+        this.isLoading = true;
+      }
+    } catch {
+      this.isLoading = true;
+    }
+
     this.setlistService.getSetlistById(id).subscribe({
       next: (data) => {
         this.setlist = data;
         this.currentIndex = 0;
         this.isLoading = false;
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch {
+          // Ignore storage quota errors
+        }
       },
       error: (err) => {
         console.error('Error loading setlist for stage mode', err);
@@ -92,14 +111,30 @@ export class PerformanceModeComponent implements OnInit, OnDestroy {
   // Keyboard and Bluetooth Foot-Pedal support!
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
+    const tag = (event.target as HTMLElement)?.tagName?.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
     if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+      event.preventDefault();
       this.nextSong();
     } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+      event.preventDefault();
       this.previousSong();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      window.scrollBy({ top: 180, behavior: 'smooth' });
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      window.scrollBy({ top: -180, behavior: 'smooth' });
     } else if (event.key === ' ') {
-      // Spacebar toggles auto-scroll
       event.preventDefault();
       this.toggleAutoScroll();
+    } else if (event.key === 'c' || event.key === 'C') {
+      this.toggleTwoColumn();
+    } else if (event.key === 'f' || event.key === 'F') {
+      this.toggleFullscreen();
+    } else if (event.key === 'Escape' && this.showSongDrawer) {
+      this.showSongDrawer = false;
     }
   }
 
@@ -164,7 +199,11 @@ export class PerformanceModeComponent implements OnInit, OnDestroy {
     if (this.fontSize > 12) this.fontSize -= 2;
   }
 
-  // ── Fullscreen Toggle ──────────────────────────────────────────────────────
+  // ── Fullscreen & 2-Column Toggles ─────────────────────────────────────────
+  toggleTwoColumn(): void {
+    this.isTwoColumn = !this.isTwoColumn;
+  }
+
   toggleFullscreen(): void {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().then(() => {
@@ -199,7 +238,7 @@ export class PerformanceModeComponent implements OnInit, OnDestroy {
           tone = raw.substring(pipeIndex + 1).trim();
         }
         const toneHtml = tone
-          ? `<span class="ml-3 text-base font-semibold text-amber-400 bg-amber-950/60 border border-amber-600/40 rounded-lg px-3 py-1 italic">🎹 ${tone}</span>`
+          ? `<span class="ml-3 text-sm font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-md px-2.5 py-0.5 font-sans">· ${tone}</span>`
           : '';
 
         // Remove any gap spacer immediately preceding this section
@@ -228,7 +267,7 @@ export class PerformanceModeComponent implements OnInit, OnDestroy {
       // Chord line
       const renderedLine = line.replace(
         /\[([^\]]+)\]/g,
-        '<span class="inline-block font-black text-sky-300 bg-sky-950/90 border border-sky-500/50 rounded-lg px-2 py-0.5 text-base mx-1 transform -translate-y-2 shadow-md shadow-sky-500/20">$1</span>'
+        '<span class="inline-block font-extrabold text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-md px-2 py-0.5 text-base mx-1 transform -translate-y-1.5">$1</span>'
       );
       result.push(`<div>${renderedLine}</div>`);
     }

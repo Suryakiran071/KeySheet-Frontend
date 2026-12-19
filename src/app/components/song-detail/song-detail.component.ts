@@ -19,6 +19,7 @@ export class SongDetailComponent implements OnInit {
   viewMode: 'lyrics' | 'chart' = 'lyrics';
   fontSize: number = 16;
   isFullscreen: boolean = false;
+  isTwoColumn: boolean = false;
 
   keys: string[] = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 
@@ -35,13 +36,32 @@ export class SongDetailComponent implements OnInit {
   }
 
   loadSong(id: number): void {
-    this.isLoading = true;
+    const cacheKey = `keysheet_song_${id}`;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        this.song = JSON.parse(cached);
+        this.currentKey = this.song?.originalKey || '';
+        this.semitonesOffset = 0;
+        this.isLoading = false;
+      } else {
+        this.isLoading = true;
+      }
+    } catch {
+      this.isLoading = true;
+    }
+
     this.songService.getSongById(id).subscribe({
       next: (data) => {
         this.song = data;
         this.currentKey = data.originalKey;
         this.semitonesOffset = 0;
         this.isLoading = false;
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch {
+          // Ignore storage quota errors
+        }
       },
       error: (err) => {
         console.error('Error loading song', err);
@@ -89,7 +109,11 @@ export class SongDetailComponent implements OnInit {
     if (this.fontSize > 10) this.fontSize -= 2;
   }
 
-  // ── Fullscreen Toggle ──────────────────────────────────────────────────────
+  // ── Fullscreen & Layout Toggles ───────────────────────────────────────────
+  toggleTwoColumn(): void {
+    this.isTwoColumn = !this.isTwoColumn;
+  }
+
   toggleFullscreen(): void {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().then(() => {
@@ -484,7 +508,7 @@ export class SongDetailComponent implements OnInit {
         const key = label.toLowerCase().replace(/\s+\d+$/, '').replace(/[\s-]/g, '');
         const colorClass = this.sectionColors[key] || 'bg-slate-800 text-slate-300 border-slate-600/60';
         const toneHtml = tone
-          ? `<span class="ml-2 text-xs font-medium text-amber-400/80 italic">🎹 ${tone}</span>`
+          ? `<span class="ml-2 text-xs font-medium text-emerald-400/90 font-sans">· ${tone}</span>`
           : '';
 
         // Remove any gap spacer immediately preceding this section
@@ -534,7 +558,7 @@ export class SongDetailComponent implements OnInit {
         lyricRow += lyric.padEnd(width);
       }
 
-      result.push(`<div class="mb-2"><div class="text-sky-400 font-bold text-sm leading-none whitespace-pre">${chordRow}</div><div class="text-slate-200 leading-tight whitespace-pre">${lyricRow}</div></div>`);
+      result.push(`<div class="mb-2"><div class="text-amber-400 font-bold text-sm leading-none whitespace-pre">${chordRow}</div><div class="text-zinc-200 leading-tight whitespace-pre">${lyricRow}</div></div>`);
     }
 
     return result.join('');
@@ -562,17 +586,17 @@ export class SongDetailComponent implements OnInit {
         const cells = row.map(c => {
           const cell = c === prev ? '%' : c;
           prev = c;
-          return `<span class="inline-block w-10 font-bold ${cell === '%' ? 'text-slate-500' : 'text-sky-300'}">${cell}</span>`;
+          return `<span class="inline-block w-10 font-bold ${cell === '%' ? 'text-zinc-600' : 'text-amber-300'}">${cell}</span>`;
         });
-        const barHtml = `<span class="text-slate-500 mr-1">||</span>${cells.join('<span class="text-slate-600 mx-0.5">|</span>')}<span class="text-slate-500 ml-1">||</span>`;
+        const barHtml = `<span class="text-zinc-600 mr-1">||</span>${cells.join('<span class="text-zinc-700 mx-0.5">|</span>')}<span class="text-zinc-600 ml-1">||</span>`;
 
         const key = currentLabel.toLowerCase().replace(/\s+\d+$/, '').replace(/[\s-]/g, '');
-        const sectionColorClass = this.sectionTextColors[key] || 'text-slate-400';
+        const sectionColorClass = this.sectionTextColors[key] || 'text-zinc-400';
 
         let labelHtml = '';
         if (idx === 0) {
           const toneTag = currentTone
-            ? `<span class="block text-[10px] font-medium text-amber-400/70 italic normal-case tracking-normal mt-0.5">🎹 ${currentTone}</span>`
+            ? `<span class="block text-[10px] font-medium text-emerald-400/80 font-sans normal-case tracking-normal mt-0.5">${currentTone}</span>`
             : '';
           labelHtml = `<span class="font-bold text-xs uppercase tracking-wider ${sectionColorClass}">${currentLabel}</span>${toneTag}`;
         }

@@ -1,55 +1,63 @@
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-  <!-- Breadcrumb / Header -->
+  <!-- Header -->
   <div class="mb-6">
-    <a routerLink="/songs" class="text-slate-400 hover:text-sky-400 text-sm transition">← Back to Song Library</a>
-    <h1 class="text-3xl font-extrabold text-white mt-2">
-      {{ isEditMode ? '✏️ Edit Song' : '➕ Add New Song' }}
+    <a routerLink="/songs" class="inline-flex items-center gap-1.5 text-zinc-500 hover:text-amber-400 text-xs uppercase tracking-widest font-semibold transition">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+      <span>Songbook</span>
+    </a>
+    <h1 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight mt-2">
+      {{ isEditMode ? 'Edit Song' : 'Add New Song' }}
     </h1>
   </div>
 
-  <form (ngSubmit)="onSubmit()" class="space-y-8">
+  <form (ngSubmit)="onSubmit()" class="space-y-6">
 
     <!-- Basic Song Metadata -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-      <h2 class="text-lg font-bold text-slate-200 border-b border-slate-800 pb-2">Song Details</h2>
-      
+    <div class="bg-[#11141B] border border-zinc-800/80 rounded-xl p-6 space-y-5">
+      <h2 class="text-sm font-semibold text-zinc-200 uppercase tracking-wider border-b border-zinc-800/80 pb-3">
+        Song Details
+      </h2>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Title -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Song Title *</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Song Title *</label>
           <input
             type="text"
             [(ngModel)]="song.title"
             name="title"
             required
             placeholder="e.g. Tum Hi Ho"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
           />
         </div>
 
         <!-- Artist -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Artist *</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Artist *</label>
           <input
             type="text"
             [(ngModel)]="song.artist"
             name="artist"
             required
             placeholder="e.g. Arijit Singh"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
           />
         </div>
 
         <!-- Original Key & Scale Type -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Original Key & Scale</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Original Key & Scale</label>
           <div class="grid grid-cols-2 gap-2">
             <select
               [(ngModel)]="song.originalKey"
               name="originalKey"
               title="Key Root"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-sky-500"
+              class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3 py-2.5 text-sm text-zinc-200 font-mono focus:outline-none focus:border-amber-500/70 transition"
             >
               <option *ngFor="let k of keys" [value]="k">{{ k }}</option>
             </select>
@@ -57,7 +65,7 @@
               [(ngModel)]="song.keyType"
               name="keyType"
               title="Scale Type"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-sky-500"
+              class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-amber-500/70 transition"
             >
               <option *ngFor="let t of keyTypes" [value]="t">{{ t }}</option>
             </select>
@@ -66,7 +74,7 @@
 
         <!-- BPM -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tempo (BPM)</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Tempo (BPM)</label>
           <input
             type="number"
             [(ngModel)]="song.bpm"
@@ -74,26 +82,26 @@
             min="30"
             max="300"
             placeholder="e.g. 94"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500"
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
           />
         </div>
 
         <!-- Duration & Time Signature -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Duration & Time Sig</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Duration & Time Sig</label>
           <div class="grid grid-cols-2 gap-2">
             <input
               type="text"
               [(ngModel)]="song.duration"
               name="duration"
               placeholder="e.g. 4:30"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500"
+              class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3 py-2.5 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
             />
             <select
               [(ngModel)]="song.timeSignature"
               name="timeSignature"
               title="Time Signature"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-sky-500"
+              class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3 py-2.5 text-sm font-mono text-zinc-200 focus:outline-none focus:border-amber-500/70 transition"
             >
               <option *ngFor="let ts of timeSignatures" [value]="ts">{{ ts }}</option>
             </select>
@@ -102,55 +110,81 @@
 
         <!-- Genre -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Genre</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Genre</label>
           <select
             [(ngModel)]="song.genre"
             name="genre"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-200 focus:outline-none focus:border-sky-500"
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-amber-500/70 transition"
           >
             <option *ngFor="let g of genres" [value]="g">{{ g }}</option>
           </select>
         </div>
 
         <!-- Performance / Keyboard Notes -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Performance / Keyboard Notes</label>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Performance / Keyboard Notes</label>
           <input
             type="text"
             [(ngModel)]="song.notes"
             name="notes"
             placeholder="e.g. Grand Piano + Warm Pad on Chorus"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500"
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
           />
         </div>
       </div>
     </div>
 
     <!-- Lyrics & Chords (Editor + Live Preview) -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h2 class="text-lg font-bold text-slate-200">Lyrics & Chords (ChordPro Format)</h2>
-        <span class="text-xs text-sky-400 font-mono">Tip: Put chords in brackets like [G], [Em7], [C/E]</span>
+    <div class="bg-[#11141B] border border-zinc-800/80 rounded-xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-200 uppercase tracking-wider">Lyrics & Chords (ChordPro)</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">Wrap chords in brackets like <code class="text-amber-400 font-mono">[G]</code> and sections with <code class="text-zinc-300 font-mono"># Chorus | Grand Piano</code></p>
+        </div>
+
+        <!-- Quick Insert Chips -->
+        <div class="flex flex-col sm:items-end gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-zinc-500 mr-1">Section:</span>
+            <button type="button" (click)="insertSnippet('# Intro', chordEditor)" title="Shortcut: Alt + I" class="px-2 py-1 rounded bg-[#090B0E] hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-300 transition">+ Intro <span class="text-zinc-500">Alt+I</span></button>
+            <button type="button" (click)="insertSnippet('# Verse', chordEditor)" title="Shortcut: Alt + V" class="px-2 py-1 rounded bg-[#090B0E] hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-300 transition">+ Verse <span class="text-zinc-500">Alt+V</span></button>
+            <button type="button" (click)="insertSnippet('# Pre-Chorus', chordEditor)" title="Shortcut: Alt + P" class="px-2 py-1 rounded bg-[#090B0E] hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-300 transition">+ Pre-Chorus <span class="text-zinc-500">Alt+P</span></button>
+            <button type="button" (click)="insertSnippet('# Chorus', chordEditor)" title="Shortcut: Alt + H" class="px-2 py-1 rounded bg-[#090B0E] hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-300 transition">+ Chorus <span class="text-zinc-500">Alt+H</span></button>
+            <button type="button" (click)="insertSnippet('# Bridge', chordEditor)" title="Shortcut: Alt + B" class="px-2 py-1 rounded bg-[#090B0E] hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-300 transition">+ Bridge <span class="text-zinc-500">Alt+B</span></button>
+            <button type="button" (click)="wrapChord(chordEditor)" class="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] font-mono font-semibold text-amber-400 transition" title="Shortcut: Alt + C">[Chord] <span class="text-amber-500/70">Alt+C</span></button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-zinc-500 mr-1">Tone:</span>
+            <button
+              *ngFor="let t of tones"
+              type="button"
+              (click)="insertTone(t, chordEditor)"
+              class="px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] text-emerald-300 transition"
+            >+ {{ t }}</button>
+          </div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Editor Input -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">ChordPro Input</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">ChordPro Input</label>
           <textarea
+            #chordEditor
             [(ngModel)]="song.lyricsAndChords"
+            (keydown)="onEditorKeydown($event, chordEditor)"
             name="lyricsAndChords"
-            rows="14"
-            placeholder="[G]Hum tere bin [Em]ab reh nahi sakte&#10;[C]Tere bina kya [D]wajood mera..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-slate-100 font-mono text-sm leading-relaxed placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            rows="15"
+            placeholder="# Verse 1 | Grand Piano&#10;[G]Hum tere bin [Em]ab reh nahi sakte&#10;[C]Tere bina kya [D]wajood mera..."
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg p-4 text-zinc-100 font-mono text-sm leading-relaxed placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
           ></textarea>
         </div>
 
         <!-- Live Preview Output -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Live Sheet Preview</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Live Sheet Preview</label>
           <div
-            class="w-full h-[330px] bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 overflow-y-auto font-mono text-sm leading-normal text-slate-200"
+            class="w-full h-[354px] bg-[#090B0E] border border-zinc-800/80 rounded-lg p-4 overflow-y-auto font-mono text-sm leading-normal text-zinc-200"
             [innerHTML]="formatPreview(song.lyricsAndChords)"
           ></div>
         </div>
@@ -158,16 +192,18 @@
     </div>
 
     <!-- Submit / Cancel Actions -->
-    <div class="flex items-center justify-end space-x-4 pt-2">
-      <a routerLink="/songs" class="px-6 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition">
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <a routerLink="/songs" class="px-5 py-2.5 rounded-lg border border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 text-sm font-medium transition">
         Cancel
       </a>
       <button
         type="submit"
         [disabled]="isLoading"
-        class="bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-bold px-8 py-2.5 rounded-xl shadow-lg shadow-sky-500/20 transition flex items-center space-x-2"
+        class="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-semibold px-6 py-2.5 rounded-lg text-sm transition flex items-center gap-2"
       >
-        <span *ngIf="isLoading" class="animate-spin mr-1">🔄</span>
+        <svg *ngIf="isLoading" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
         <span>{{ isEditMode ? 'Update Song' : 'Save Song' }}</span>
       </button>
     </div>

@@ -1,108 +1,121 @@
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8" *ngIf="setlist">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8" *ngIf="setlist">
 
   <!-- Top Navigation -->
-  <div class="flex items-center justify-between mb-6">
-    <a routerLink="/setlists" class="text-slate-400 hover:text-sky-400 text-sm transition">
-      ← Back to Setlists
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <a routerLink="/setlists" class="inline-flex items-center gap-1.5 text-zinc-500 hover:text-amber-400 text-xs uppercase tracking-widest font-semibold transition">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+      <span>Setlists</span>
     </a>
-    <div class="flex items-center space-x-3">
-      <a 
-        [routerLink]="['/setlists', setlist.id, 'edit']" 
-        class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-xl text-sm transition border border-slate-700"
+
+    <div class="flex items-center gap-2">
+      <a
+        [routerLink]="['/setlists', setlist.id, 'edit']"
+        class="inline-flex items-center gap-1.5 bg-[#11141B] hover:bg-zinc-800 text-zinc-300 hover:text-white font-semibold px-3.5 py-2 rounded-lg text-xs transition border border-zinc-800"
       >
-        ✏️ Edit Info
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+        <span>Edit Info</span>
       </a>
-      <a 
-        [routerLink]="['/setlists', setlist.id, 'perform']" 
-        class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-sm transition shadow-lg shadow-emerald-500/20 flex items-center space-x-1.5"
+      <a
+        [routerLink]="['/setlists', setlist.id, 'perform']"
+        class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold px-4 py-2 rounded-lg text-xs transition shadow-sm"
       >
-        <span>⭐ Launch Stage Mode</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3" />
+        </svg>
+        <span>Launch Stage Mode</span>
       </a>
     </div>
   </div>
 
   <!-- Setlist Header Card -->
-  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl mb-8">
+  <div class="bg-[#11141B] border border-zinc-800/80 rounded-xl p-6 mb-6">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
-        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">{{ setlist.name }}</h1>
-        <p *ngIf="setlist.description" class="text-slate-400 text-base mt-2">{{ setlist.description }}</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">{{ setlist.name }}</h1>
+        <p *ngIf="setlist.description" class="text-zinc-400 text-sm mt-1.5">{{ setlist.description }}</p>
 
         <!-- Gig Metadata Badges -->
         <div class="flex flex-wrap items-center gap-2 mt-4">
-          <span *ngIf="setlist.eventDate" class="bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1 rounded-lg border border-slate-700">
-            📅 {{ setlist.eventDate }}
+          <span *ngIf="setlist.eventDate" class="bg-[#090B0E] text-zinc-300 text-xs font-mono px-2.5 py-1 rounded-md border border-zinc-800">
+            {{ setlist.eventDate }}
           </span>
-          <span *ngIf="setlist.venue" class="bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1 rounded-lg border border-slate-700">
-            📍 {{ setlist.venue }}
+          <span *ngIf="setlist.venue" class="bg-[#090B0E] text-zinc-300 text-xs font-medium px-2.5 py-1 rounded-md border border-zinc-800">
+            {{ setlist.venue }}
           </span>
-          <span class="bg-sky-950 text-sky-400 border border-sky-800/40 text-xs font-bold px-3 py-1 rounded-lg">
-            🎵 {{ setlist.songs ? setlist.songs.length : 0 }} Songs in Set
+          <span class="bg-amber-500/10 text-amber-400 border border-amber-500/25 text-xs font-mono font-semibold px-2.5 py-1 rounded-md">
+            {{ setlist.songs ? setlist.songs.length : 0 }} Songs
           </span>
-          <span *ngIf="getTotalDuration()" class="bg-emerald-950 text-emerald-400 border border-emerald-800/40 text-xs font-bold px-3 py-1 rounded-lg">
-            ⏱️ {{ getTotalDuration() }}
+          <span *ngIf="getTotalDuration()" class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 text-xs font-mono font-semibold px-2.5 py-1 rounded-md">
+            {{ getTotalDuration() }}
           </span>
         </div>
       </div>
 
       <button
         (click)="openAddModal()"
-        class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-5 py-3 rounded-2xl shadow-lg shadow-sky-500/20 transition flex items-center space-x-2 self-start md:self-auto"
+        class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold px-4 py-2.5 rounded-lg text-sm transition self-start md:self-auto shrink-0"
       >
-        <span>+ Add Song to Set</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Add Song to Set</span>
       </button>
     </div>
   </div>
 
   <!-- Songs in this Setlist -->
-  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl">
-    <h2 class="text-xl font-bold text-white mb-6 border-b border-slate-800 pb-3">
+  <div class="bg-[#11141B] border border-zinc-800/80 rounded-xl p-6">
+    <h2 class="text-sm font-semibold text-zinc-300 uppercase tracking-wider mb-4 border-b border-zinc-800/80 pb-3">
       Gig Song Order
     </h2>
 
     <!-- Empty Setlist State -->
     <div *ngIf="!setlist.songs || setlist.songs.length === 0" class="text-center py-12">
-      <span class="text-4xl block mb-2">🎶</span>
-      <p class="text-slate-400 font-medium">No songs added to this setlist yet.</p>
-      <button (click)="openAddModal()" class="mt-3 text-sky-400 hover:underline font-semibold text-sm">
-        + Add songs from library
+      <p class="text-zinc-400 text-sm font-medium">No songs added to this setlist yet.</p>
+      <button (click)="openAddModal()" class="mt-3 text-amber-400 hover:text-amber-300 font-semibold text-sm transition">
+        + Add songs from songbook
       </button>
     </div>
 
     <!-- Song List Items -->
-    <div *ngIf="setlist.songs && setlist.songs.length > 0" class="space-y-3">
+    <div *ngIf="setlist.songs && setlist.songs.length > 0" class="space-y-2.5">
       <div
         *ngFor="let item of setlist.songs; let i = index"
-        class="group bg-slate-950 hover:bg-slate-850 border border-slate-800/80 hover:border-sky-500/40 rounded-2xl p-4 transition flex items-center justify-between gap-4"
+        class="group bg-[#090B0E] hover:bg-[#161A23] border border-zinc-800/80 hover:border-amber-500/35 rounded-lg p-3.5 transition flex items-center justify-between gap-4"
       >
         <!-- Position & Title -->
-        <div class="flex items-center space-x-4 min-w-0">
-          <span class="w-8 h-8 rounded-full bg-slate-800 text-sky-400 font-bold text-sm flex items-center justify-center font-mono">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <span class="w-7 h-7 rounded-md bg-zinc-900 border border-zinc-800 text-amber-400 font-bold text-xs flex items-center justify-center font-mono shrink-0">
             {{ item.position || (i + 1) }}
           </span>
-          <div>
-            <h3 class="text-base font-bold text-white group-hover:text-sky-400 transition truncate">
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-zinc-100 group-hover:text-amber-400 transition truncate">
               {{ item.songTitle }}
             </h3>
-            <p class="text-slate-400 text-xs truncate">{{ item.songArtist }}</p>
+            <p class="text-zinc-500 text-xs truncate">{{ item.songArtist }}</p>
           </div>
         </div>
 
-        <!-- Gig Settings (Key, BPM, Notes) -->
-        <div class="flex items-center space-x-3">
-          <!-- Performance Key Badge -->
+        <!-- Gig Settings (Key, BPM, Reorder, Delete) -->
+        <div class="flex items-center gap-3 shrink-0">
           <div class="text-right">
-            <span class="bg-sky-950 text-sky-400 border border-sky-800/50 font-bold px-2.5 py-1 rounded-lg text-xs font-mono">
-              Key: {{ item.performanceKey || item.originalKey }}
+            <span class="bg-amber-500/10 text-amber-400 border border-amber-500/25 font-bold px-2 py-0.5 rounded text-xs font-mono">
+              {{ item.performanceKey || item.originalKey }}
             </span>
-            <span *ngIf="item.performanceKey && item.performanceKey !== item.originalKey" class="block text-[10px] text-slate-500 mt-0.5">
-              (Orig: {{ item.originalKey }})
+            <span *ngIf="item.performanceKey && item.performanceKey !== item.originalKey" class="block text-[10px] text-zinc-500 mt-0.5 font-mono">
+              Orig: {{ item.originalKey }}
             </span>
           </div>
 
-          <!-- BPM Badge -->
-          <span *ngIf="item.performanceBpm" class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-md hidden sm:inline-block">
-            ⏱️ {{ item.performanceBpm }}
+          <span *ngIf="item.performanceBpm" class="bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-xs px-2 py-0.5 rounded hidden sm:inline-block">
+            {{ item.performanceBpm }} BPM
           </span>
 
           <!-- Reorder Arrows -->
@@ -111,13 +124,13 @@
               (click)="moveSongUp(i)"
               [disabled]="i === 0"
               title="Move up"
-              class="text-slate-500 hover:text-sky-400 disabled:opacity-20 disabled:hover:text-slate-500 text-xs px-1 py-0.5 rounded transition"
+              class="text-zinc-500 hover:text-amber-400 disabled:opacity-20 disabled:hover:text-zinc-500 text-[10px] leading-none px-1 py-0.5 rounded transition"
             >▲</button>
             <button
               (click)="moveSongDown(i)"
-              [disabled]="i === (setlist.songs?.length || 1) - 1"
+              [disabled]="i === setlist.songs.length - 1"
               title="Move down"
-              class="text-slate-500 hover:text-sky-400 disabled:opacity-20 disabled:hover:text-slate-500 text-xs px-1 py-0.5 rounded transition"
+              class="text-zinc-500 hover:text-amber-400 disabled:opacity-20 disabled:hover:text-zinc-500 text-[10px] leading-none px-1 py-0.5 rounded transition"
             >▼</button>
           </div>
 
@@ -125,9 +138,14 @@
           <button
             (click)="removeSong(item.id)"
             title="Remove from setlist"
-            class="text-slate-500 hover:text-rose-400 p-1.5 rounded transition"
+            class="text-zinc-600 hover:text-rose-400 p-1.5 rounded-md hover:bg-rose-500/10 transition"
           >
-            🗑️
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
           </button>
         </div>
       </div>
@@ -135,73 +153,73 @@
   </div>
 
   <!-- Add Song Modal Popup -->
-  <div *ngIf="showAddModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-      
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-xl font-bold text-white">Add Song to Setlist</h3>
-        <button (click)="closeAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+  <div *ngIf="showAddModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-[#11141B] border border-zinc-800 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="text-base font-bold text-zinc-100">Add Song to Setlist</h3>
+        <button (click)="closeAddModal()" class="text-zinc-500 hover:text-zinc-200 p-1 rounded transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
 
       <div class="space-y-4">
-        <!-- Choose Song -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Select Song *</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Select Song *</label>
           <select
             [(ngModel)]="newSongRequest.songId"
             (change)="onSongSelect(newSongRequest.songId)"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-sky-500"
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/70"
           >
             <option *ngFor="let s of allSongs" [value]="s.id">
-              {{ s.title }} — {{ s.artist }} (Orig Key: {{ s.originalKey }})
+              {{ s.title }} — {{ s.artist }} (Orig: {{ s.originalKey }})
             </option>
           </select>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
-          <!-- Gig Key -->
           <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Performance Key</label>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Performance Key</label>
             <select
               [(ngModel)]="newSongRequest.performanceKey"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-sky-500"
+              class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3 py-2.5 text-sm font-mono text-zinc-200 focus:outline-none focus:border-amber-500/70"
             >
               <option *ngFor="let k of keys" [value]="k">{{ k }}</option>
             </select>
           </div>
 
-          <!-- Gig BPM -->
           <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Performance BPM</label>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Performance BPM</label>
             <input
               type="number"
               [(ngModel)]="newSongRequest.performanceBpm"
               placeholder="e.g. 94"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-sky-500"
+              class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-amber-500/70"
             />
           </div>
         </div>
 
-        <!-- Notes -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Gig Notes</label>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Gig Notes</label>
           <input
             type="text"
             [(ngModel)]="newSongRequest.notes"
             placeholder="e.g. Piano intro only, singer starts chorus"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-sky-500"
+            class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/70"
           />
         </div>
       </div>
 
-      <!-- Modal Footer -->
-      <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-800">
-        <button (click)="closeAddModal()" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white transition text-sm">
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
+        <button (click)="closeAddModal()" class="px-4 py-2 rounded-lg border border-zinc-800 text-zinc-400 hover:text-zinc-100 transition text-sm">
           Cancel
         </button>
         <button
           (click)="addSongToSetlist()"
-          class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-sky-500/20 transition text-sm"
+          class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold px-5 py-2 rounded-lg transition text-sm"
         >
           Add to Setlist
         </button>

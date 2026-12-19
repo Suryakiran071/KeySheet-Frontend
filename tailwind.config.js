@@ -5,18 +5,17 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
       colors: {
-        brand: {
-          50: '#f0f9ff',
-          500: '#0284c7',
-          600: '#0369a1',
-          900: '#0c4a6e',
-        },
-        stage: {
-          bg: '#0f172a',     // Dark stage background
-          card: '#1e293b',   // Stage card background
-          accent: '#38bdf8', // Neon blue for chords
-          text: '#f8fafc'    // High-contrast text
+        studio: {
+          bg: '#090B0E',
+          surface: '#11141B',
+          elevated: '#171B24',
+          border: '#222735',
+          accent: '#F59E0B',
         }
       }
     },

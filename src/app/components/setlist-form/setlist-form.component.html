@@ -2,75 +2,83 @@
 
   <!-- Header -->
   <div class="mb-6">
-    <a routerLink="/setlists" class="text-slate-400 hover:text-sky-400 text-sm transition">← Back to Setlists</a>
-    <h1 class="text-3xl font-extrabold text-white mt-2">
-      {{ isEditMode ? '✏️ Edit Setlist' : '➕ Create New Setlist' }}
+    <a routerLink="/setlists" class="inline-flex items-center gap-1.5 text-zinc-500 hover:text-amber-400 text-xs uppercase tracking-widest font-semibold transition">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+      <span>Setlists</span>
+    </a>
+    <h1 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight mt-2">
+      {{ isEditMode ? 'Edit Setlist' : 'Create New Setlist' }}
     </h1>
   </div>
 
-  <form (ngSubmit)="onSubmit()" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+  <form (ngSubmit)="onSubmit()" class="bg-[#11141B] border border-zinc-800/80 rounded-xl p-6 space-y-5">
 
     <!-- Setlist Name -->
     <div>
-      <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Setlist / Event Name *</label>
+      <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Setlist / Event Name *</label>
       <input
         type="text"
         [(ngModel)]="setlist.name"
         name="name"
         required
         placeholder="e.g. Wedding — 15 Aug, Acoustic Night, Sunday Service"
-        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+        class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
       />
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <!-- Event Date -->
       <div>
-        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Event Date</label>
+        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Event Date</label>
         <input
           type="date"
           [(ngModel)]="setlist.eventDate"
           name="eventDate"
-          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-200 focus:outline-none focus:border-sky-500"
+          class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-amber-500/70 transition"
         />
       </div>
 
       <!-- Venue / Location -->
       <div>
-        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Venue / Location</label>
+        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Venue / Location</label>
         <input
           type="text"
           [(ngModel)]="setlist.venue"
           name="venue"
           placeholder="e.g. Grand Ballroom, Club Jazz, Church"
-          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500"
+          class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
         />
       </div>
     </div>
 
     <!-- Description / Gig Notes -->
     <div>
-      <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Description / Gig Notes</label>
+      <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Description / Gig Notes</label>
       <textarea
         [(ngModel)]="setlist.description"
         name="description"
         rows="4"
         placeholder="e.g. 2 sets of 45 mins each. Acoustic opening, energetic second half."
-        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-sky-500"
+        class="w-full bg-[#090B0E] border border-zinc-800 rounded-lg p-3.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/70 transition"
       ></textarea>
     </div>
 
     <!-- Actions -->
-    <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-800">
-      <a routerLink="/setlists" class="px-6 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition">
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800/80">
+      <a routerLink="/setlists" class="px-5 py-2 rounded-lg border border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 text-sm font-medium transition">
         Cancel
       </a>
       <button
         type="submit"
         [disabled]="isLoading"
-        class="bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-bold px-8 py-2.5 rounded-xl shadow-lg shadow-sky-500/20 transition flex items-center space-x-2"
+        class="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-semibold px-6 py-2 rounded-lg text-sm transition flex items-center gap-2"
       >
-        <span *ngIf="isLoading" class="animate-spin mr-1">🔄</span>
+        <svg *ngIf="isLoading" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
         <span>{{ isEditMode ? 'Update Setlist' : 'Create Setlist' }}</span>
       </button>
     </div>
