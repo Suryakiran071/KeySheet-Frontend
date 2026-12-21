@@ -42,30 +42,85 @@ export class SongFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      this.isEditMode = true;
-      this.songId = Number(idParam);
-      this.loadSong(this.songId);
+    this.route.paramMap.subscribe(params => {
+      const idParam = params.get('id');
+      if (idParam) {
+        this.isEditMode = true;
+        this.songId = Number(idParam);
+        this.loadSong(this.songId);
+      } else {
+        this.isEditMode = false;
+        this.songId = undefined;
+      }
+    });
+  }
+
+  private applySongData(data: any): void {
+    this.song = {
+      title: data.title || '',
+      artist: data.artist || '',
+      originalKey: data.originalKey || 'C',
+      keyType: data.keyType || 'Major',
+      bpm: data.bpm ?? 90,
+      genre: data.genre || 'Bollywood',
+      duration: data.duration || '',
+      timeSignature: data.timeSignature || '4/4',
+      lyricsAndChords: data.lyricsAndChords || '',
+      notes: data.notes || ''
+    };
+  }
+
+  private loadCachedSong(id: number): boolean {
+    try {
+      const direct = localStorage.getItem(`keysheet_song_${id}`);
+      if (direct) {
+        this.applySongData(JSON.parse(direct));
+        return true;
+      }
+      const listRaw = localStorage.getItem('keysheet_songs_cache_v1');
+      if (listRaw) {
+        const list = JSON.parse(listRaw);
+        const found = Array.isArray(list) ? list.find((s: any) => Number(s.id) === id) : null;
+        if (found) {
+          this.applySongData(found);
+          return true;
+        }
+      }
+    } catch {
+      // Ignore malformed cache
+    }
+    return false;
+  }
+
+  private updateSongCaches(saved: any): void {
+    try {
+      localStorage.setItem(`keysheet_song_${saved.id}`, JSON.stringify(saved));
+      const listRaw = localStorage.getItem('keysheet_songs_cache_v1');
+      if (listRaw) {
+        const list = JSON.parse(listRaw);
+        if (Array.isArray(list)) {
+          const idx = list.findIndex((s: any) => Number(s.id) === Number(saved.id));
+          if (idx >= 0) {
+            list[idx] = saved;
+          } else {
+            list.unshift(saved);
+          }
+          localStorage.setItem('keysheet_songs_cache_v1', JSON.stringify(list));
+        }
+      }
+    } catch {
+      // Ignore storage quota errors
     }
   }
 
   loadSong(id: number): void {
-    this.isLoading = true;
+    const hasCache = this.loadCachedSong(id);
+    this.isLoading = !hasCache;
+
     this.songService.getSongById(id).subscribe({
       next: (data) => {
-        this.song = {
-          title: data.title,
-          artist: data.artist,
-          originalKey: data.originalKey,
-          keyType: data.keyType || 'Major',
-          bpm: data.bpm,
-          genre: data.genre,
-          duration: data.duration || '',
-          timeSignature: data.timeSignature || '4/4',
-          lyricsAndChords: data.lyricsAndChords,
-          notes: data.notes
-        };
+        this.applySongData(data);
+        this.updateSongCaches(data);
         this.isLoading = false;
       },
       error: (err) => {
@@ -86,6 +141,7 @@ export class SongFormComponent implements OnInit {
     if (this.isEditMode && this.songId) {
       this.songService.updateSong(this.songId, this.song).subscribe({
         next: (updated) => {
+          this.updateSongCaches(updated);
           this.router.navigate(['/songs', updated.id]);
         },
         error: (err) => {
@@ -96,6 +152,7 @@ export class SongFormComponent implements OnInit {
     } else {
       this.songService.createSong(this.song).subscribe({
         next: (created) => {
+          this.updateSongCaches(created);
           this.router.navigate(['/songs', created.id]);
         },
         error: (err) => {
