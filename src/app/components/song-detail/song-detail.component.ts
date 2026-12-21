@@ -399,7 +399,7 @@ export class SongDetailComponent implements OnInit {
       while ((match = regex.exec(line)) !== null) {
         const chord = match[1];
         const lyric = match[2] ?? '';
-        const width = Math.max(chord.length, lyric.length) + 1;
+        const width = lyric.length > 0 ? Math.max(chord.length, lyric.length) : chord.length + 1;
         chordRow += chord.padEnd(width);
         lyricRow += lyric.padEnd(width);
       }
@@ -553,7 +553,7 @@ export class SongDetailComponent implements OnInit {
       while ((match = regex.exec(line)) !== null) {
         const chord = match[1];
         const lyric = match[2] ?? '';
-        const width = Math.max(chord.length, lyric.length) + 1;
+        const width = lyric.length > 0 ? Math.max(chord.length, lyric.length) : chord.length + 1;
         chordRow += chord.padEnd(width);
         lyricRow += lyric.padEnd(width);
       }

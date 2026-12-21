@@ -314,12 +314,34 @@ export class SongFormComponent implements OnInit {
         continue;
       }
 
-      // Normal line with chords
-      const formattedLine = line.replace(
-        /\[([^\]]+)\]/g,
-        '<span class="inline-block font-bold text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded px-1.5 py-0.5 text-xs mx-0.5 transform -translate-y-0.5">$1</span>'
-      );
-      result.push(`<div class="leading-relaxed whitespace-pre-wrap">${formattedLine}</div>`);
+      // Plain lyric line without chords
+      if (!line.includes('[')) {
+        result.push(`<div class="text-zinc-300 leading-tight whitespace-pre mb-2">${line}</div>`);
+        continue;
+      }
+
+      // Chord-above-lyrics rendering without splitting words
+      let chordRow = '';
+      let lyricRow = '';
+
+      const beforeFirst = line.match(/^([^[]+)\[/);
+      if (beforeFirst) {
+        const prefix = beforeFirst[1];
+        chordRow += ' '.repeat(prefix.length);
+        lyricRow += prefix;
+      }
+
+      const regex = /\[([^\]]+)\]([^[]*)/g;
+      let match;
+      while ((match = regex.exec(line)) !== null) {
+        const chord = match[1];
+        const lyric = match[2] ?? '';
+        const width = lyric.length > 0 ? Math.max(chord.length, lyric.length) : chord.length + 1;
+        chordRow += chord.padEnd(width);
+        lyricRow += lyric.padEnd(width);
+      }
+
+      result.push(`<div class="mb-2"><div class="text-amber-400 font-bold text-xs leading-none whitespace-pre">${chordRow}</div><div class="text-zinc-200 leading-tight whitespace-pre">${lyricRow}</div></div>`);
     }
 
     return result.join('');
